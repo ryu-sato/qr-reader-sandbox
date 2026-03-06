@@ -1,0 +1,43 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# エディタ（settings.json はチーム共有のためコミットする）
+.vscode/*.code-snippets
+.idea/
+*.swp
+*.swo
+
+# 環境変数（各サブディレクトリでも管理されているが念のため）
+.env
+.env.local
+
+# npm（yarn を使うので不要）
+package-lock.json
+
+# ログ
+*.log
+
+
+# .devcontainer/claude-code用
+.claude/settings.local.json
+node_modules/
+.next
+
+# Sandbox runtime stubs (created by @anthropic-ai/sandbox-runtime / bubblewrap)
+.claude/agents
+HEAD
+config
+hooks
+objects
+refs
+.bash_profile
+.bashrc
+.gitconfig
+.gitmodules
+.mcp.json
+.profile
+.ripgreprc
+.zprofile
+.zshrc
+.idea

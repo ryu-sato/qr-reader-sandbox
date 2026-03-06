@@ -1,0 +1,3 @@
+#node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh
+node ALL=(root) NOPASSWD: /usr/bin/apt, /usr/bin/apt-get
+node ALL=(root) NOPASSWD: /usr/local/bin/npx playwright install --with-deps, /usr/local/bin/npx -y playwright install --with-deps, /usr/local/bin/npx -y playwright install
