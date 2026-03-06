@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRコードリーダー</title>
+  <style>
+    body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+    #preview { position: relative; width: 320px; height: 320px; background: #000; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    canvas { display: none; }
+    #overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      border: 3px solid transparent;
+      transition: border-color 0.3s;
+    }
+    #overlay.detected { border-color: #00ff00; }
+    #result {
+      margin-top: 16px; padding: 12px; width: 320px; min-height: 48px;
+      border: 1px solid #ccc; border-radius: 6px;
+      word-break: break-all; font-size: 14px; color: #333;
+    }
+    #result a { color: #0066cc; }
+  </style>
+</head>
+<body>
+  <h2>QRコードリーダー</h2>
+
+  <div id="preview">
+    <video id="video" autoplay playsinline></video>
+    <div id="overlay"></div>
+  </div>
+  <canvas id="canvas"></canvas>
+
+  <div id="result">カメラを起動して QR コードを映してください</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    const video   = document.getElementById('video');
+    const canvas  = document.getElementById('canvas');
+    const ctx     = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const result  = document.getElementById('result');
+
+    // カメラ起動
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(stream => {
+        video.srcObject = stream;
+        video.play();
+        requestAnimationFrame(scan);
+      })
+      .catch(err => {
+        result.textContent = 'カメラの取得に失敗しました: ' + err.message;
+      });
+
+    // フレームごとに QR を検出
+    function scan() {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width  = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+        if (code) {
+          overlay.classList.add('detected');
+          const text = code.data;
+          // URL かどうか判定してリンク化
+          try {
+            new URL(text);
+            result.innerHTML = `検出: <a href="${text}" target="_blank" rel="noopener">${text}</a>`;
+          } catch {
+            result.textContent = '検出: ' + text;
+          }
+        } else {
+          overlay.classList.remove('detected');
+        }
+      }
+      requestAnimationFrame(scan);
+    }
+  </script>
+</body>
+</html>
