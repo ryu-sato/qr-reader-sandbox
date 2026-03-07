@@ -28,10 +28,12 @@ else
 fi
 
 # First allow DNS and localhost before any restrictions
-# Allow outbound DNS
+# Allow outbound DNS (UDP and TCP for large responses)
 iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
+iptables -A OUTPUT -p tcp --dport 53 -j ACCEPT
 # Allow inbound DNS responses
 iptables -A INPUT -p udp --sport 53 -j ACCEPT
+iptables -A INPUT -p tcp --sport 53 -m state --state ESTABLISHED -j ACCEPT
 # Allow outbound SSH
 iptables -A OUTPUT -p tcp --dport 22 -j ACCEPT
 # Allow inbound SSH responses
@@ -124,6 +126,8 @@ for domain in \
     "copilot-telemetry.githubusercontent.com" \
     "default.exp-tas.com" \
     "gitlab.weseek.co.jp" \
+    "localtunnel.me" \
+    "loca.lt" \
     ; do
     echo "Resolving $domain..."
     ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}')
