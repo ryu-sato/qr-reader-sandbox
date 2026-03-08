@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TZ: ${TZ:-Asia/Tokyo}
+        CLAUDE_CODE_VERSION: latest
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ../:/workspace:delegated
+      - claude-code-bashhistory:/commandhistory
+      - claude-code-config:/home/node/.claude
+      - npm-cache:/home/node/.npm
+      - ./init-firewall.sh:/usr/local/bin/init-firewall.sh:ro
+      - ./sudoers.d/custom:/etc/sudoers.d/custom:ro
+    environment:
+      NODE_OPTIONS: --max-old-space-size=4096
+      CLAUDE_CONFIG_DIR: /home/node/.claude
+      POWERLEVEL9K_DISABLE_GITSTATUS: "true"
+    command: sleep infinity
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "0.0.0.0:8080:80"
+      - "0.0.0.0:8443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+      - nginx-ssl:/etc/nginx/ssl
+    environment:
+      LOCAL_IP: ${LOCAL_IP}
+    entrypoint: ["/entrypoint.sh"]
+    depends_on:
+      - app
+
+volumes:
+  claude-code-bashhistory:
+  claude-code-config:
+  npm-cache:
+  nginx-ssl:
