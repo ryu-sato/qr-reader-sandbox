@@ -1,7 +1,7 @@
 #!/bin/bash
 # https://github.com/anthropics/claude-code/tree/main/.devcontainer を参考にして、
 # - ドメインを追加
-# - Dockerfile 内に COPY するべきだが、ハッカソンの性質上、起動時にスクリプトで完結させるために、マウントするようにした
+# - Dockerfile 内に COPY するべきだが、テストの性質上、起動時にスクリプトで完結させるために、マウントするようにした
 set -euo pipefail  # Exit on error, undefined vars, and pipeline failures
 IFS=$'\n\t'       # Stricter word splitting
 
